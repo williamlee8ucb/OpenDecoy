@@ -1,0 +1,3 @@
+# Versions used for the phase-2 local data audit
+numpy==2.3.5
+pandas==2.2.3

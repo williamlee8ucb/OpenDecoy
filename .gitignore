@@ -216,3 +216,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local datasets, raw tracking files, large binaries, and generated run outputs
+data/
+outputs/
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.mp4
+*.zip
+.DS_Store
+!results/*.csv
+!assets/figures/*.png
+!configs/*.json
+!docs/*.pdf
