@@ -24,15 +24,17 @@ Without ground-truth labeled decoy clips, we first evaluated unsupervised anomal
 
 Across **133 paired MLB catchers**, **98.5%** move their glove faster on 2B than on 1B/3B (`+0.43 ft/s` mean shift, $p < 10^{-22}$). Yet global cutoffs still fail because routine baseline tempos span a **2× range** across catchers (e.g., Kyle Higashioka bases-empty `1.21 ft/s` vs. J.T. Realmuto `2.45 ft/s`).
 
-## 3. Catcher-Specific Empirical Bayes Baselines & Bimodal Profiles
+## 3. Catcher-Specific Empirical Bayes Baselines & Post-Pitch Scoring
 
-To score each pitch against **that catcher's own situational norm** while stabilizing small samples (`src/opendecoy/eb_priors.py`), we fit **Empirical Bayes (EB)** priors across all 8 base states (and trailing 365-day windows):
+To score each pitch after release against **that catcher's own situational norm** while stabilizing small samples (`src/opendecoy/eb_priors.py`), we fit **Empirical Bayes (EB)** priors across all 8 base states (and trailing 365-day windows):
 
 $$\mu^{\text{EB}}_{c,s} = w_{c,s}\,\bar{y}_{c,s} + (1 - w_{c,s})\,\mu_{\text{league},s}, \qquad w_{c,s} = \frac{n_{c,s}}{n_{c,s} + \kappa_s}, \qquad \kappa_s = \frac{\sigma^2_{\text{within},s}}{\sigma^2_{\text{between},s}}$$
 
-- On unweighted `glove_velo_fps`, $\kappa \approx 1.1\text{–}1.5$ yields **881 Catcher × Base-State priors**.
+- **Post-Pitch Anomaly Scoring vs. Pre-Pitch Prediction:** OpenDecoy is a **post-pitch anomaly scorer**—it evaluates observed pre-release (`[-2.00s, -0.25s]`) glove velocity after the pitch is tracked rather than attempting to predict decoy intent solely from pre-pitch state (our pre-pitch logistic regression ablation achieved only ~0.51 ROC-AUC). On unweighted `glove_velo_fps`, $\kappa \approx 1.1\text{–}1.5$ yields **881 Catcher × Base-State priors**.
 - **2026 Post-Pitch Anomaly Scoring (`371.6K` pitches):** $z > 3.0$ flags **1.1%** of pitches overall (**0.8%** on R2); Top-100 spans **24 catchers** (averaging `+2.9 ft/s` above prior), peaking at **Carson Kelly ($z = +8.83$)**, while **cutting Kyle Higashioka's R2 false flags by ~56% (to 0.9%)**.
-- **Unimodal vs. Bimodal Catcher Mechanics:** Per-catcher 2-component GMMs distinguish **habitual unimodal shifters** (Higashioka, who shifts cleanly on virtually every R2 pitch) from **selective bimodal movers** like **J.T. Realmuto** (`SD = 1.22`, alternating between a `~2.45 ft/s` quiet mode and a `~4.45 ft/s` active surge even with the same pitcher).
+- **Case Study — Kyle Higashioka (Unimodal) vs. J.T. Realmuto (Bimodal):**
+  - **Kyle Higashioka (Habitual Unimodal Shifter):** Shifts cleanly from `1.21 ft/s` (1B / bases-empty baseline) to a single elevated R2 distribution (`2.23 ft/s` mean, `SD = 0.53`, `n = 689`). Global LOF flagged his routine R2 setups as outliers; personal EB baselines reduce his R2 false flags by ~56% to `0.9%`.
+  - **J.T. Realmuto (Selective Bimodal Mover):** Exhibits the widest R2 movement spread in MLB (`SD = 1.22`, `n = 2,175`), alternating between a quiet mode (`~2.45 ft/s`) and an active surge mode (`~4.45 ft/s`) even within the same battery (e.g., Cristopher Sánchez). Fitting a per-catcher 2-component GMM isolates mode switching without penalizing habitual R2 shifters.
 - **Directional Horizontal Weighting Extension (`notebooks/03_eb_priors_anomaly_scoring.ipynb`):** Weighting horizontal displacement 5.7:1 (`0.85 * cos_h + 0.15 * sin_v`) produces `hw_velo_fps`, raising the lateral-to-vertical `dx/dz` ratio in Top-100 R2 anomalies from `0.74` to `2.60` and suppressing vertical pop-up false positives.
 
 ## 4. Applied Front-Office Findings

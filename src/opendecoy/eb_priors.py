@@ -1,4 +1,4 @@
-"""Empirical Bayes catcher movement baselines and within-norm anomaly scoring."""
+"""Post-pitch anomaly scoring of pre-release catcher glove movement via Empirical Bayes baselines."""
 
 from __future__ import annotations
 
@@ -188,10 +188,14 @@ def score_with_eb_priors(
     state_col: str = "base_state",
     catcher_col: str = "catcher_id",
 ) -> pd.DataFrame:
-    """Score pitches against fitted Empirical Bayes catcher x state priors.
+    """Run post-pitch anomaly scoring on observed pre-release movement against catcher EB priors.
 
-    Unseen (catcher, state) pairs automatically fall back to the league state prior
-    (if ``state_hyperparams`` is provided or inferable from ``priors``) or the global mean.
+    Evaluates each pitch's observed pre-release (``[-2.00s, -0.25s]``) glove velocity
+    against that catcher's trailing-window Catcher x Base-State Empirical Bayes prior,
+    returning expected velocity, excess movement (``residual_fps``), and standardized
+    anomaly ``z_score``. Unseen (catcher, state) pairs automatically fall back to the
+    league state prior (if ``state_hyperparams`` is provided or inferable from ``priors``)
+    or the global mean.
     """
     scored = df.copy()
     key_cols = [catcher_col, state_col]

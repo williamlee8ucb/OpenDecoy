@@ -5,7 +5,9 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
 [![Dataset: OpenCommand 2024-2026](https://img.shields.io/badge/Data-OpenCommand%201.78M%20Pitches-informational)](docs/DATA_SCHEMA.md)
 
-**OpenDecoy** is an analytical framework and Python toolkit for isolating intentional, anomalous pre-pitch catcher glove movements (sign-defense feints and sweeps) from routine receiving mechanics and broadcast tracking noise—and quantifying their downstream impact on pitcher command, umpire framing, and opposing-team perceived sign threat.
+**OpenDecoy** is a **post-pitch anomaly scoring framework** and Python toolkit for isolating intentional, anomalous **pre-release (`[-2.00s, -0.25s]`)** catcher glove movements (sign-defense feints and sweeps) from routine receiving mechanics and broadcast tracking noise—and quantifying their downstream impact on pitcher command, umpire framing, and opposing-team perceived sign threat.
+
+> **Why Post-Pitch Anomaly Scoring?** Rather than predicting decoy intent before the pitch (where game-state-only logistic models achieve ~0.51 ROC-AUC), OpenDecoy scores **observed pre-release glove velocity after each pitch is tracked** against that catcher's trailing 365-day Catcher × Base-State Empirical Bayes baseline.
 
 ---
 
@@ -37,14 +39,35 @@ Unsupervised zero-shot baselines (`Local Outlier Factor`, `Isolation Forest`) su
   <img src="assets/figures/regime_escalation_and_catchers.png" alt="Regime Escalation, Top Catcher Contrasts, and Historical Count Entropy" width="90%"/>
 </p>
 
-### 2. Command vs. Shadow-Zone Framing Tradeoff
+<p align="center">
+  <img src="assets/figures/near_universal_2b_adjustment.png" alt="Near-Universal Catcher Adjustment Across MLB: 98.5% Speed Up on 2B" width="76%"/>
+</p>
+
+### 2. Case Study: Kyle Higashioka (Unimodal) vs. J.T. Realmuto (Bimodal)
+
+Global anomaly thresholds fail because routine baselines span a **2× range** across catchers and follow fundamentally different distributional shapes:
+
+| Catcher | Profile Type | Bases-Empty / 1B Baseline | Runner-on-2B Distribution | OpenDecoy Resolution |
+| :--- | :--- | :--- | :--- | :--- |
+| **Kyle Higashioka** | **Habitual Unimodal Shifter** | `1.21 ft/s` | Single shifted peak (`2.23 ft/s` mean, `SD = 0.53`, `n = 689`) | Global LOF misflagged routine R2 setups; personal EB baselines cut his R2 false flags **~56% (to 0.9%)**. |
+| **J.T. Realmuto** | **Selective Bimodal Mover** | `2.45 ft/s` | Widest MLB spread (`SD = 1.22`, `n = 2,175`): quiet mode (`~2.45 ft/s`) + surge mode (`~4.45 ft/s`) | Mode switching persists even within the same battery (Cristopher Sánchez); separated via a **per-catcher 2-component GMM**. |
+
+<p align="center">
+  <img src="assets/figures/higashioka_vs_realmuto_case_study.png" alt="Kyle Higashioka Unimodal vs J.T. Realmuto Selective Bimodal R2 Velocity Distributions" width="78%"/>
+</p>
+
+<p align="center">
+  <img src="assets/figures/eb_priors_and_shrinkage.png" alt="Empirical Bayes Shrinkage Weight and Horizontal-Weighted Catcher Baselines Across All 8 Base States" width="90%"/>
+</p>
+
+### 3. Command vs. Shadow-Zone Framing Tradeoff
 Sign obscuration carries negligible on-field cost: excess R2 glove movement passes TOST equivalence for pitcher plate dispersion (`+0.043 in`, $p = 0.016$), shows zero `2026 × two-strike` confounding across `1,797` spatial pitches ($p = 0.108\text{–}0.905$), and costs only **0.0007 wOBA/PA** in shadow-zone framing (`0.214–0.265` runs/framed strike under full RE288 state weighting).
 
 <p align="center">
   <img src="assets/figures/command_tost_and_framing.png" alt="Non-Circular Plate Execution TOST and Cross-Up Framing Penalty" width="90%"/>
 </p>
 
-### 3. Opposing Catcher Sign-Threat Index
+### 4. Opposing Catcher Sign-Threat Index
 Using within-catcher-season demeaned R2 velocity shrunk via Empirical Bayes across all 30 MLB clubs, opposing catchers adjust their pre-pitch movement most aggressively when the **Los Angeles Dodgers** are at bat (`+0.256 ft/s`, #1 in MLB).
 
 <p align="center">
@@ -73,7 +96,8 @@ OpenDecoy/
 ├── results/                         # Derived summary tables (EB priors, cluster outcomes, 2D spatial)
 ├── scripts/                         # 3-stage standalone CLI pipeline (cohort/GMM, 2D FPCA, framing/trends)
 ├── src/opendecoy/
-│   ├── eb_priors.py                 # Empirical Bayes priors, hw_velo_fps & bimodal 2-comp GMM
+│   ├── catchers.py                  # MLBAM catcher ID -> full name lookup utilities
+│   ├── eb_priors.py                 # Post-pitch EB priors, hw_velo_fps & bimodal 2-comp GMM
 │   ├── framing_value.py             # TOST equivalence & RE24/shadow-zone ΔwOBA/PA utilities
 │   ├── sign_threat.py               # 30-club catcher-season demeaned Sign-Threat Index
 │   ├── features.py                  # Deterministic pre-pitch glove trajectory summarization (LOF)
@@ -112,7 +136,7 @@ from opendecoy import (
     tost_equivalence,
 )
 
-# 1. Fit trailing 365-day Catcher x Base-State Empirical Bayes priors & score pitches
+# 1. Fit trailing 365-day Catcher x Base-State EB priors & run post-pitch anomaly scoring
 priors, state_stats = fit_eb_priors(dev_df, value_col="glove_velo_fps", trailing_days=365)
 scored = score_with_eb_priors(test_df, priors, state_hyperparams=state_stats)
 

@@ -1,5 +1,6 @@
-"""OpenDecoy: Detecting Anomalous Catcher Glove Movement."""
+"""OpenDecoy: Post-pitch anomaly scoring of pre-release catcher glove movement."""
 
+from .catchers import CATCHER_NAMES, format_catcher_name
 from .eb_priors import (
     BimodalCatcherProfile,
     compute_horizontal_weighted_velocity,
@@ -18,6 +19,7 @@ from .sign_threat import compute_sign_threat_index
 
 __all__ = [
     "BimodalCatcherProfile",
+    "CATCHER_NAMES",
     "RE24_DEFAULT",
     "TOSTResult",
     "compute_horizontal_weighted_velocity",
@@ -26,6 +28,7 @@ __all__ = [
     "compute_sign_threat_index",
     "fit_catcher_bimodal_gmm",
     "fit_eb_priors",
+    "format_catcher_name",
     "score_with_eb_priors",
     "tost_equivalence",
 ]

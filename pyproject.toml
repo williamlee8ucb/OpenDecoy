@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "opendecoy"
 version = "0.2.0"
-description = "Detecting anomalous pre-pitch catcher glove movement and sign-defense tradeoffs on MLB broadcast tracking."
+description = "Post-pitch anomaly scoring of pre-release catcher glove movement and sign-defense tradeoffs on MLB broadcast tracking."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

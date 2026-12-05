@@ -986,9 +986,11 @@ axes[0].set_title("1.78M LOO Residual Escalation by Regime", fontweight="bold")
 for i, v in enumerate(regime_summary["mean_catcher_residual_fps"]):
     axes[0].text(i, v + (0.015 if v >= 0 else -0.03), f"{v:+.3f}", ha="center", fontweight="bold")
 
+from opendecoy.catchers import format_catcher_name
+
 t10 = top_sign.head(10).sort_values("eb_effect", ascending=True)
 xerr = np.vstack([np.maximum(0.0, t10["effect"] - t10["boot_ci_lower"]), np.maximum(0.0, t10["boot_ci_upper"] - t10["effect"])])
-axes[1].barh([f"Catcher {c}" for c in t10["catcher_id"]], t10["effect"], xerr=xerr, capsize=4, color="#d35e60", edgecolor="black", alpha=0.85)
+axes[1].barh([format_catcher_name(c) for c in t10["catcher_id"]], t10["effect"], xerr=xerr, capsize=4, color="#d35e60", edgecolor="black", alpha=0.85)
 axes[1].axvline(0, color="black", linestyle="--", linewidth=1)
 axes[1].set_xlabel("Raw shift: R2 vs 1B/3B Only (ft/s)")
 axes[1].set_title("Top 10 Catchers (95% Game-Boot CI)", fontweight="bold")
