@@ -1,12 +1,23 @@
 # Core OpenDecoy runtime & notebook dependencies
 # For the frozen LOF Colab baseline, see requirements-modeling.txt and requirements-data.txt.
-numpy>=1.26
-pandas>=2.2
-scipy>=1.13
-scikit-learn>=1.5
-matplotlib>=3.8
-seaborn>=0.13
-statsmodels>=0.14
-polars>=1.0
-pyarrow>=15.0
-duckdb>=1.0
+
+# Core Data & Numerical Computing
+numpy>=1.26.0,<3.0.0
+pandas>=2.2.0
+polars>=1.0.0
+pyarrow>=15.0.0
+duckdb>=1.0.0
+
+# Scientific & Statistical Modeling
+scipy>=1.13.0
+scikit-learn>=1.5.0
+statsmodels>=0.14.1
+threadpoolctl>=3.2.0
+
+# Visualization
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Dataset Access & File Export
+huggingface-hub>=0.23.0
+openpyxl>=3.1.2

@@ -71,6 +71,7 @@ OpenDecoy/
 │   ├── 04_shadow_zone_framing_economics.ipynb # RE24/RE288 shadow-zone framing economics
 │   └── 05_gmm_yoy_trend_analysis.ipynb # Context GMM & 2024–2026 YoY movement trend exploration
 ├── results/                         # Derived summary tables (EB priors, cluster outcomes, 2D spatial)
+├── scripts/                         # 3-stage standalone CLI pipeline (cohort/GMM, 2D FPCA, framing/trends)
 ├── src/opendecoy/
 │   ├── eb_priors.py                 # Empirical Bayes priors, hw_velo_fps & bimodal 2-comp GMM
 │   ├── framing_value.py             # TOST equivalence & RE24/shadow-zone ΔwOBA/PA utilities
@@ -81,6 +82,7 @@ OpenDecoy/
 │   ├── lof.py                       # Novelty LOF scoring & ranking diagnostics
 │   └── colab_pipeline.py            # Reproducible 103-game LOF runner
 ├── tests/                           # Unit & regression test suite
+├── environment.yml                  # Conda environment specification
 ├── pyproject.toml
 └── requirements.txt
 ```
